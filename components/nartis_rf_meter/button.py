@@ -13,26 +13,27 @@ DEPENDENCIES = ["nartis_rf_meter"]
 NartisRepairButton = nartis_rf_meter_ns.class_("NartisRepairButton", button.Button)
 NartisReadNowButton = nartis_rf_meter_ns.class_("NartisReadNowButton", button.Button)
 
-CONFIG_SCHEMA = cv.typed_schema(
-    {
-        "repair": button.button_schema(
-            NartisRepairButton,
-            entity_category="config",
-            icon="mdi:link-variant",
-        ),
-        "read_now": button.button_schema(
-            NartisReadNowButton,
-            entity_category="config",
-            icon="mdi:refresh",
-        ),
-    },
-    key=CONF_TYPE,
-    default_type="repair",
-    lower=True,
-).extend(
+CONFIG_SCHEMA = cv.All(
+    cv.typed_schema(
+        {
+            "repair": button.button_schema(
+                NartisRepairButton,
+                entity_category="config",
+                icon="mdi:link-variant",
+            ),
+            "read_now": button.button_schema(
+                NartisReadNowButton,
+                entity_category="config",
+                icon="mdi:refresh",
+            ),
+        },
+        key=CONF_TYPE,
+        default_type="repair",
+        lower=True,
+    ),
     {
         cv.GenerateID(CONF_NARTIS_RF_METER_ID): cv.use_id(NartisRfMeterComponent),
-    }
+    },
 )
 
 
