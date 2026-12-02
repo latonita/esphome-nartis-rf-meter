@@ -79,14 +79,14 @@ nartis_rf_meter:
   #                               # judge by the rate of CRC-valid replies, not by
   #                               # bytes seen.
   #   freq_offset: 0Hz            # signed crystal correction, Hz, applied to TX and
-  #                               # RX. Per module: read the FREQEST line in the log
-  #                               # on a received frame and enter its suggested value.
+  #                               # RX. Per module: use the "suggest freq_offset"
+  #                               # value ONLY from a frame that decoded (CRC OK,
+  #                               # meter answered); on noise frames it is random.
   #   tx_preamble_bytes: 12       # 0x55 bytes before the F6 72 sync on TX, 4..64
   #   sync_word: 0xF672           # F6 72 confirmed on air; leave it. 0x72F6 is the
   #                               # only alternative if nothing is ever received.
 
   meter_serial: "012345678901"    # 12 цифр с шильдика счётчика
-  use_alternative_channels: true  # альтернативная сетка частот (если счётчик не отвечает)
   batch_size: 10                  # читать до 10 атрибутов одним запросом
 
 sensor:
