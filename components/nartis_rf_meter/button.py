@@ -1,8 +1,9 @@
-"""Nartis RF Meter - Button platform (manual re-pair trigger)."""
+"""Nartis RF Meter - Button platform (manual re-pair / read-now triggers)."""
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import button
+from esphome.const import CONF_TYPE
 
 from . import NartisRfMeterComponent, nartis_rf_meter_ns
 from .sensor import CONF_NARTIS_RF_METER_ID
@@ -10,11 +11,24 @@ from .sensor import CONF_NARTIS_RF_METER_ID
 DEPENDENCIES = ["nartis_rf_meter"]
 
 NartisRepairButton = nartis_rf_meter_ns.class_("NartisRepairButton", button.Button)
+NartisReadNowButton = nartis_rf_meter_ns.class_("NartisReadNowButton", button.Button)
 
-CONFIG_SCHEMA = button.button_schema(
-    NartisRepairButton,
-    entity_category="config",
-    icon="mdi:link-variant",
+CONFIG_SCHEMA = cv.typed_schema(
+    {
+        "repair": button.button_schema(
+            NartisRepairButton,
+            entity_category="config",
+            icon="mdi:link-variant",
+        ),
+        "read_now": button.button_schema(
+            NartisReadNowButton,
+            entity_category="config",
+            icon="mdi:refresh",
+        ),
+    },
+    key=CONF_TYPE,
+    default_type="repair",
+    lower=True,
 ).extend(
     {
         cv.GenerateID(CONF_NARTIS_RF_METER_ID): cv.use_id(NartisRfMeterComponent),

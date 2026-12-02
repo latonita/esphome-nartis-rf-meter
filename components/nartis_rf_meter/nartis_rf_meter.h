@@ -140,6 +140,13 @@ class NartisRfMeterComponent : public esphome::PollingComponent {
   /// it never interrupts active communication.
   void request_repair();
 
+  /// Request one immediate read cycle from outside (e.g. a Home Assistant
+  /// button) - the same thing the periodic update() does, on demand. Safe at
+  /// any time: the in-flight cycle is allowed to finish, then a fresh cycle
+  /// starts on the next idle loop - it never interrupts active communication
+  /// and never touches the pairing session.
+  void request_read_now();
+
   // State machine (public for logging helper).
   enum class State : uint8_t {
     NOT_INITIALIZED,
@@ -438,6 +445,10 @@ class NartisRfMeterComponent : public esphome::PollingComponent {
   // Set by request_repair() (e.g. a HA button); consumed only when IDLE in
   // loop() so a press never interrupts an in-flight cycle.
   bool repair_requested_{false};
+  // Set by request_read_now() (e.g. a HA button); consumed only when IDLE in
+  // loop() so a press never interrupts an in-flight cycle. Unlike
+  // repair_requested_ it does not drop the pairing session.
+  bool read_now_requested_{false};
 
   esphome::ESPPreferenceObject pref_;
   // Bump when NvsPairingState layout/semantics change - a mismatch makes
@@ -537,6 +548,22 @@ class NartisRepairButton : public esphome::button::Button {
   void press_action() override {
     if (parent_ != nullptr)
       parent_->request_repair();
+  }
+  NartisRfMeterComponent *parent_{nullptr};
+};
+
+/// Momentary button entity that asks the hub to start one read cycle now -
+/// what the periodic update() does, on demand. Defers to the hub's
+/// request_read_now(), which starts a fresh cycle once idle and keeps the
+/// pairing session intact.
+class NartisReadNowButton : public esphome::button::Button {
+ public:
+  void set_parent(NartisRfMeterComponent *parent) { parent_ = parent; }
+
+ protected:
+  void press_action() override {
+    if (parent_ != nullptr)
+      parent_->request_read_now();
   }
   NartisRfMeterComponent *parent_{nullptr};
 };
