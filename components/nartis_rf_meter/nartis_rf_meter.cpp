@@ -288,14 +288,23 @@ void NartisRfMeterComponent::request_repair() {
   repair_requested_ = true;
 }
 
+void NartisRfMeterComponent::request_read_now() {
+  ESP_LOGI(TAG, "Read requested - will start a fresh cycle when idle.");
+  read_now_requested_ = true;
+}
+
 void NartisRfMeterComponent::loop() {
   if (state_ == State::NOT_INITIALIZED || state_ == State::IDLE) {
-    // Honor a pending manual re-pair only while idle, so it never interrupts an
+    // Honor pending manual requests only while idle, so they never interrupt an
     // in-flight read/pairing cycle.
     if (state_ == State::IDLE && repair_requested_) {
       repair_requested_ = false;
       ESP_LOGW(TAG, "Re-pairing now - dropping the saved session and starting a fresh handshake.");
       reset_pairing_state_();
+      start_cycle_();
+    } else if (state_ == State::IDLE && read_now_requested_) {
+      read_now_requested_ = false;
+      ESP_LOGI(TAG, "Read now - starting a fresh cycle (pairing session kept).");
       start_cycle_();
     }
     return;
